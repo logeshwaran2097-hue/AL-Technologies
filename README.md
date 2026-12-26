@@ -1,10 +1,7 @@
 # AL Technologies
+Private review of the AL Technologies corporate website. Static HTML, CSS and JavaScript, with bright Aurora styling and a transparent logo treatment based on the supplied brand mark.
 
-Official company website source, private review version.
-
-- Premium graphite, platinum silver and original AL Technologies brand mark.
-- 15 launch offer prices, 3 service categories, internship enquiry.
-- Static HTML/CSS/JavaScript; no credentials or payment gateway.
-- Open `index.html` in a browser or serve the repository root with any static host.
-- The enquiry form only prepares a WhatsApp draft for the visitor's own review and send action.
-- All prices are starting prices and require final requirements-based quotation. Public launch and custom domain are not configured.
+- Three categories, 15 owner-supplied launch prices and an informational internships view.
+- Sixteen read-only service detail views covering example features, optional possibilities and build/training processes.
+- No enquiry or booking form, payment gateway, credentials, analytics or server database.
+- Open index.html to preview. Custom domain and public release require the owner to approve.
