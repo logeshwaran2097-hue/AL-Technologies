@@ -262,3 +262,7 @@ body{background:#f8fbfe;color:var(--ink)}
 @media(max-width:760px){.other-venture{padding-top:26px;padding-bottom:26px}.venture-card{grid-template-columns:82px minmax(0,1fr);gap:15px;padding:18px;border-radius:18px}.venture-logo{width:82px;height:82px}.venture-link{grid-column:1/-1;justify-self:stretch}.venture-copy .eyebrow{font-size:.68rem}.venture-copy p{font-size:.9rem}.venture-copy .venture-note{font-size:.76rem}}@media(max-width:360px){.venture-card{grid-template-columns:64px minmax(0,1fr);gap:12px;padding:14px}.venture-logo{width:64px;height:64px}.venture-copy h2{font-size:1.02rem}.venture-copy h3{font-size:1.2rem}}
 
 .instagram-card{margin-top:0}.instagram-follow{background:linear-gradient(135deg,#fbe7ff,#ffc9df);color:#5a2457}.instagram-follow:hover{background:#f6c5ef;box-shadow:0 8px 24px #e9a6da44}
+
+/* Udyam registration identification — not a government endorsement */
+.msme-trust{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:13px 0 19px;border:1px solid #a8d8ef8a;border-radius:13px;background:#13324b9e;color:#e8f6ff;max-width:100%;box-sizing:border-box}.msme-icon{flex:0 0 24px;color:#9fdfed}.msme-trust div{min-width:0}.msme-trust strong,.msme-trust small{display:block;overflow-wrap:anywhere}.msme-trust strong{font-size:1rem;font-weight:750;line-height:1.35}.msme-trust small{font-size:.8125rem;color:#c8e1f2;line-height:1.5;margin-top:3px}.msme-trust small:before{content:none}
+@media(max-width:360px){.msme-trust{padding:11px;gap:9px}.msme-trust strong{font-size:.95rem}.msme-trust small{font-size:.78rem}}
