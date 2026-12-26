@@ -5,3 +5,5 @@ Private review of the AL Technologies corporate website. Static HTML, CSS and Ja
 - Sixteen read-only service detail views covering example features, optional possibilities and build/training processes.
 - No enquiry or booking form, payment gateway, credentials, analytics or server database.
 - Open index.html to preview. Custom domain and public release require the owner to approve.
+- Animated logo and headline, desktop/mobile responsive layouts, lightweight hero particles, reduced-motion support, active navigation and scroll reveals.
+- View-only illustrative showcase (software, intelligent automation, learning), approach and FAQ. Illustrative examples are not client work or live data.
