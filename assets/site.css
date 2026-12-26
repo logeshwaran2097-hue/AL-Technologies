@@ -266,3 +266,8 @@ body{background:#f8fbfe;color:var(--ink)}
 /* Udyam registration identification — not a government endorsement */
 .msme-trust{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:13px 0 19px;border:1px solid #a8d8ef8a;border-radius:13px;background:#13324b9e;color:#e8f6ff;max-width:100%;box-sizing:border-box}.msme-icon{flex:0 0 24px;color:#9fdfed}.msme-trust div{min-width:0}.msme-trust strong,.msme-trust small{display:block;overflow-wrap:anywhere}.msme-trust strong{font-size:1rem;font-weight:750;line-height:1.35}.msme-trust small{font-size:.8125rem;color:#c8e1f2;line-height:1.5;margin-top:3px}.msme-trust small:before{content:none}
 @media(max-width:360px){.msme-trust{padding:11px;gap:9px}.msme-trust strong{font-size:.95rem}.msme-trust small{font-size:.78rem}}
+
+/* Front-page registration trust label */
+.hero-badges{display:flex;align-items:center;flex-wrap:wrap;gap:9px;max-width:100%;margin:0}.hero-msme{display:inline-flex;align-items:center;gap:7px;box-sizing:border-box;max-width:100%;padding:8px 12px;border:1px solid #9fe2e794;border-radius:100px;background:#194d5bb8;color:#e0fff9;font-size:.8125rem;font-weight:750;letter-spacing:.015em;line-height:1.25}.hero-msme svg{flex:0 0 19px;color:#a8f1e2}.hero-badges .pill{max-width:100%;box-sizing:border-box;white-space:normal}.hero-badges .live-dot{flex-shrink:0}
+@media(max-width:760px){.hero-badges{gap:8px}.hero-msme{font-size:.78rem;padding:8px 11px}.hero-badges .pill{line-height:1.35;letter-spacing:.055em}}
+@media(max-width:360px){.hero-badges .pill{font-size:.73rem;padding:8px 10px}.hero-msme{font-size:.76rem}}
