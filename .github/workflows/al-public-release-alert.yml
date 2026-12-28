@@ -1,4 +1,4 @@
-name: AL official public release validation
+name: AL official public release validation and alert
 on:
   workflow_dispatch:
     inputs:
@@ -16,7 +16,7 @@ on:
         type: string
         required: true
       dry_run:
-        description: Validate with FCM only; actual fanout remains blocked.
+        description: Default true validates only. False sends only a verified, genuinely newer official live release.
         type: boolean
         default: true
         required: true
@@ -42,7 +42,7 @@ jobs:
           git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
           git checkout --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-      - name: Validate both live signed releases and FCM request
+      - name: Verify both live signed releases and validate or send official cue
         shell: bash
         env:
           AL_AUDIENCE: ${{ inputs.audience }}

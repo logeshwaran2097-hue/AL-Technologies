@@ -1,4 +1,4 @@
-"""AL trusted-main release validation; no real FCM fanout is implemented."""
+"""AL trusted-main release alerts: validate-only by default, explicit genuine release fanout."""
 import hashlib
 import json
 import os
@@ -29,6 +29,13 @@ HASH = re.compile(r"[a-f0-9]{64}")
 CDN = re.compile(r"/github-production-release-asset(?:-2e65be)?/1512054559/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 FIELDS = {"packageName","versionName","versionCode","size","sha256","apkUrl"}
 MAX_APK = 150*1024*1024
+# The existing official baseline is Customer18 / Admin17. Never advertise those
+# as new via actual fanout; validation can still verify either baseline.
+ACTUAL_MIN_CODE = {"customer": 19, "admin": 18}
+
+class DeliveryUnknown(Exception):
+    """A real request may have reached FCM; never automatically retry."""
+
 
 def require(ok, reason):
     if not ok:
@@ -136,9 +143,40 @@ def verify_apk(audience,m,path,tools):
     p=re.findall(r"^package: name='([^']+)' versionCode='([^']+)' versionName='([^']+)'",badging,re.M)
     require(p==[(CONFIG[audience][0],str(m["versionCode"]),m["versionName"])],"APK package/version mismatch")
 
-def payload(audience):
+def send_mode(value, audience, expected):
+    require(value in ("true", "false"), "explicit dry_run true or false required")
+    dry = value == "true"
+    if not dry:
+        require(expected[1] >= ACTUAL_MIN_CODE[audience], "actual fanout requires a genuinely newer release")
+    return dry
+
+def payload(audience, dry=True):
+    require(audience in CONFIG and type(dry) is bool, "invalid payload selector")
     p=CONFIG[audience]
-    return {"validate_only":True,"message":{"topic":p[3],"notification":{"title":"New AL Technologies update","body":"Open the app to check for the official update."},"data":{"audience":p[5],"screen":"public_update","kind":"official_release"},"android":{"priority":"normal","ttl":"86400s","notification":{"channel_id":p[4],"tag":"official_release"}}}}
+    # Version-neutral, fixed public cue: no release ID, download URL, account,
+    # staff, order, payment, token, FID or other private fields.
+    return {"validate_only":dry,"message":{
+        "topic":p[3],
+        "notification":{"title":"New AL Technologies update","body":"Open the app to check for the official update."},
+        "data":{"audience":p[5],"screen":"public_update","kind":"official_release"},
+        "android":{"priority":"normal","ttl":"86400s","collapse_key":"al_"+audience+"_official_release",
+                   "notification":{"channel_id":p[4],"tag":"official_release"}}}}
+
+def invoke_fcm(audience, dry, token):
+    """No redirects or retries. After a real POST starts, ambiguous results
+    must be treated as potentially accepted, not as safe to retry."""
+    data=json.dumps(payload(audience,dry)).encode()
+    try:
+        result=limited_json("https://fcm.googleapis.com/v1/projects/"+PROJECT+"/messages:send",32768,data,
+                            {"Authorization":"Bearer "+token,"Content-Type":"application/json"})
+        require(type(result) is dict and type(result.get("name")) is str and
+                result["name"].startswith("projects/"+PROJECT+"/messages/"),"unexpected FCM response")
+    except Exception:
+        if not dry:
+            raise DeliveryUnknown("actual request was attempted; outcome unknown") from None
+        raise
+    return True
+
 
 def short_lived_access():
     require(PROVIDER=="projects/638879004398/locations/global/workloadIdentityPools/al-public-release-alerts/providers/github-al-release-main","unexpected WIF provider")
@@ -157,10 +195,12 @@ def short_lived_access():
 def main():
     env=os.environ
     require(env.get("GITHUB_REPOSITORY")==REPO and env.get("GITHUB_REPOSITORY_ID")==REPO_ID and env.get("GITHUB_REF")=="refs/heads/main" and env.get("GITHUB_EVENT_NAME")=="workflow_dispatch" and env.get("GITHUB_WORKFLOW_REF")==REPO+"/.github/workflows/al-public-release-alert.yml@refs/heads/main","outside trusted main dispatch")
-    require(env.get("AL_DRY_RUN")=="true","actual send is disabled")
     require(PROVIDER=="projects/638879004398/locations/global/workloadIdentityPools/al-public-release-alerts/providers/github-al-release-main" and SERVICE_ACCOUNT=="al-fcm-release-sender@al-technologies-project.iam.gserviceaccount.com","unexpected sender configuration")
     audience=env["AL_AUDIENCE"]
     expected=selected_inputs(audience,env["AL_VERSION"],env["AL_CODE"],env["AL_SHA256"])
+    dry=send_mode(env.get("AL_DRY_RUN"),audience,expected)
+    verified={}
+
     with tempfile.TemporaryDirectory() as d:
         tools=android_tools()
         for app in CONFIG:
@@ -170,15 +210,27 @@ def main():
             path=pathlib.Path(d)/(app+".apk")
             download(m,path)
             verify_apk(app,m,path,tools)
+            verified[app]=m
             print("Verified official "+app+" signed release")
     token=short_lived_access()
-    result=limited_json("https://fcm.googleapis.com/v1/projects/"+PROJECT+"/messages:send",32768,json.dumps(payload(audience)).encode(),{"Authorization":"Bearer "+token,"Content-Type":"application/json"})
-    require(type(result.get("name")) is str and result["name"].startswith("projects/"+PROJECT+"/messages/"),"unexpected FCM response")
-    print("FCM request validated only; no delivery occurred")
+    # Recheck both live manifests after token exchange. Refuse a concurrent
+    # publish, changed size/URL, swapped release or stale operator input.
+    for app in CONFIG:
+        current=manifest_valid(app,limited_json("https://altechnologies.online/downloads/"+app+"-update.json",32768),
+                               expected if app==audience else None)
+        require(current==verified[app],"official manifest changed during verification")
+    invoke_fcm(audience,dry,token)
+    if dry:
+        print("FCM request validated only; no delivery occurred")
+    else:
+        print("FCM accepted genuine official release cue; handset delivery not yet verified")
 
 if __name__=="__main__":
     try:
         main()
+    except DeliveryUnknown:
+        # The request could already have been accepted; no automatic retry.
+        raise SystemExit("AL FCM actual request outcome UNKNOWN; do not retry automatically.")
     except Exception:
         # Never print auth response, signed CDN URL, tokens or provider-response contents.
-        raise SystemExit("AL release validation failed closed (no actual send).")
+        raise SystemExit("AL release validation failed closed before successful FCM acceptance.")
