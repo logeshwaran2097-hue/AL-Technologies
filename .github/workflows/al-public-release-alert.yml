@@ -1,0 +1,55 @@
+name: AL official public release validation
+on:
+  workflow_dispatch:
+    inputs:
+      audience:
+        type: choice
+        options: [customer, admin]
+        required: true
+      version:
+        type: string
+        required: true
+      code:
+        type: string
+        required: true
+      sha256:
+        type: string
+        required: true
+      dry_run:
+        description: Validate with FCM only; actual fanout remains blocked.
+        type: boolean
+        default: true
+        required: true
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: al-public-release-validation
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: github.repository_id == '1512054559' && github.repository == 'logeshwaran2097-hue/AL-Technologies' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Fetch exact trusted commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git init .
+          git remote add origin https://github.com/logeshwaran2097-hue/AL-Technologies.git
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Validate both live signed releases and FCM request
+        shell: bash
+        env:
+          AL_AUDIENCE: ${{ inputs.audience }}
+          AL_VERSION: ${{ inputs.version }}
+          AL_CODE: ${{ inputs.code }}
+          AL_SHA256: ${{ inputs.sha256 }}
+          AL_DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/al_public_release_alert.py
