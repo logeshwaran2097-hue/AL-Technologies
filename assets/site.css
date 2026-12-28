@@ -271,3 +271,10 @@ body{background:#f8fbfe;color:var(--ink)}
 .hero-badges{display:flex;align-items:center;flex-wrap:wrap;gap:9px;max-width:100%;margin:0}.hero-msme{display:inline-flex;align-items:center;gap:7px;box-sizing:border-box;max-width:100%;padding:8px 12px;border:1px solid #9fe2e794;border-radius:100px;background:#194d5bb8;color:#e0fff9;font-size:.8125rem;font-weight:750;letter-spacing:.015em;line-height:1.25}.hero-msme svg{flex:0 0 19px;color:#a8f1e2}.hero-badges .pill{max-width:100%;box-sizing:border-box;white-space:normal}.hero-badges .live-dot{flex-shrink:0}
 @media(max-width:760px){.hero-badges{gap:8px}.hero-msme{font-size:.78rem;padding:8px 11px}.hero-badges .pill{line-height:1.35;letter-spacing:.055em}}
 @media(max-width:360px){.hero-badges .pill{font-size:.73rem;padding:8px 10px}.hero-msme{font-size:.76rem}}
+
+/* Founder contrast and official email: scoped overrides after light-theme rules. */
+.founder-section .founder-copy h2{color:#f5fbff;-webkit-text-fill-color:currentColor}
+.founder-section .founder-copy h2 span{color:#b8e3ff;background:none;-webkit-text-fill-color:currentColor}
+.founder-section .founder-copy .eyebrow{color:#a8dcff}
+.contact-info .contact-email{font-size:clamp(1rem,2.2vw,1.35rem);letter-spacing:0;overflow-wrap:anywhere}
+.contact-info .contact-email a{text-decoration:underline;text-underline-offset:3px}
